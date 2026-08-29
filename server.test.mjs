@@ -42,3 +42,19 @@ test('the 3D stage exports JPEG instead of 3D model files', async () => {
   assert.doesNotMatch(source, /textContent = 'Download OBJ \+ MTL'/);
   assert.doesNotMatch(source, /textContent = 'Download GLB'/);
 });
+
+test('the page defines desktop, large-mobile, and small-mobile layouts', async () => {
+  const html = await readFile(new URL('./donut-shop-standalone.html', import.meta.url), 'utf8');
+  const templateText = html.match(
+    /<script type="__bundler\/template">\s*([\s\S]*?)\s*<\/script>/,
+  )?.[1];
+  assert.ok(templateText, 'bundle template is present');
+
+  const template = JSON.parse(templateText);
+  assert.match(template, /name="viewport"/);
+  assert.match(template, /grid-template-columns: clamp\(320px, 27vw, 380px\)/);
+  assert.match(template, /@media \(max-width: 899px\)/);
+  assert.match(template, /@media \(max-width: 599px\)/);
+  assert.match(template, /@media \(max-width: 379px\)/);
+  assert.match(template, /env\(safe-area-inset-bottom\)/);
+});
