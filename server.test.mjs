@@ -9,3 +9,16 @@ test('the standalone page contains its bundle payload', async () => {
   assert.match(html, /<script type="__bundler\/template">/);
   assert.match(html, /<three-d-stage/);
 });
+
+test('Vercel routes the site root to the standalone page', async () => {
+  const config = JSON.parse(
+    await readFile(new URL('./vercel.json', import.meta.url), 'utf8'),
+  );
+
+  assert.deepEqual(config.rewrites, [
+    {
+      source: '/',
+      destination: '/donut-shop-standalone.html',
+    },
+  ]);
+});
